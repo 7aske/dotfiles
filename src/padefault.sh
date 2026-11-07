@@ -65,17 +65,41 @@ padef_get_mic_icon() {
     echo "$icon"
 }
 
-# fix for programs that are not direct controllers of the 
-# sink input
-padef_get_fixed_pid() {
-    local pid
-    local wpid; wpid="$1"
-	case "$wname" in
-		Cantata*) pid="$(pgrep mpd)"       ;;
-		*) pid="$wpid $(pgrep -P "$wpid" | tr '\n' ' ')";;
-	esac
+# Audio may come from a descendant of the X11 window (gamescope/wine) or another
+# process (Cantata -> mpd). Walk ancestors instead of enumerating the whole tree.
+declare -A padef_ppid
 
-    echo "$pid"
+padef_load_ppid_map() {
+    ((${#padef_ppid[@]})) && return
+    local pid pp
+    while read -r pid pp; do
+        [[ -z "$pid" || -z "$pp" ]] && continue
+        padef_ppid[$pid]=$pp
+    done < <(ps -eo pid=,ppid=)
+}
+
+padef_stream_belongs_to_window() {
+    local app="$1" wpid="$2" wname="${3:-}"
+
+    [[ -z "$app" || "$app" == "null" ]] && return 1
+
+    case "$wname" in
+        Cantata*)
+            local m
+            for m in $(pgrep -x mpd 2>/dev/null); do
+                [[ "$app" == "$m" ]] && return 0
+            done
+            return 1
+            ;;
+    esac
+
+    padef_load_ppid_map
+    local cur="$app"
+    while [[ -n "$cur" && "$cur" != "1" ]]; do
+        [[ "$cur" == "$wpid" ]] && return 0
+        cur="${padef_ppid[$cur]:-}"
+    done
+    return 1
 }
 
 padef_toggle_focus() {
@@ -87,6 +111,7 @@ padef_toggle_focus() {
 			application_idx+=(["${arr[0]}"]="${arr[2]}")
 		done <<< "$line"
     done <<< "$(pactl -fjson list sink-inputs | jq -r '.[] 
+        | select(.properties."application.process.id" != null)
         | "\(.properties."application.process.id") \(.sink) \(.index)"')"
 
 	declare -a sinks # sink short names for move-to
@@ -119,14 +144,13 @@ padef_toggle_focus() {
 		wpid="$(xdotool getwindowfocus getwindowpid)"
 	fi
 
-    local pid; pid="$(padef_get_fixed_pid "$wpid")"
     local output="$wname"
     local next_sink
     local index
     local name
     local desc
 	for app in "${!application_ids[@]}"; do
-		if [[ ! "$pid" =~ $app ]]; then
+		if ! padef_stream_belongs_to_window "$app" "$wpid" "$wname"; then
 			continue
 		fi
 		
@@ -262,6 +286,7 @@ padef_spec_volume() {
 			application_idx+=([${arr[0]}]=${arr[1]})
 		done <<< "$line"
     done <<< "$(pactl -fjson list sink-inputs | jq -r '.[] 
+        | select(.properties."application.process.id" != null)
         | "\(.properties."application.process.id") \(.index)"')"
 
 	# searching process trees for all related pids
@@ -282,10 +307,9 @@ padef_spec_volume() {
 	fi
 
 
-    local pid; pid="$(padef_get_fixed_pid "$wpid")"
 	local index=-1
 	for app in "${!application_idx[@]}"; do
-		if [[ "$pid" =~ $app  ]]; then
+		if padef_stream_belongs_to_window "$app" "$wpid" "$wname"; then
 			index="${application_idx[$app]}"
 			break
 		fi
@@ -325,14 +349,14 @@ padef_focus_volume() {
 			application_idx+=([${arr[0]}]=${arr[1]})
 		done <<< "$line"
     done <<< "$(pactl -fjson list sink-inputs | jq -r '.[] 
+        | select(.properties."application.process.id" != null)
         | "\(.properties."application.process.id") \(.index)"')"
 
 	local wname; wname="$(xdotool getwindowfocus getwindowname)"
 	local wpid; wpid="$(xdotool getwindowfocus getwindowpid)"
-    local pid; pid="$(padef_get_fixed_pid "$wpid")"
 	local index=-1
 	for app in "${!application_idx[@]}"; do
-		if [[ "$pid" =~ $app ]]; then
+		if padef_stream_belongs_to_window "$app" "$wpid" "$wname"; then
 			index="${application_idx[$app]}"
 			break
 		fi
