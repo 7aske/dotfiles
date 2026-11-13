@@ -68,6 +68,10 @@ declare -a actions=(
     "󰃰 Edit crontab|$TERMINAL -c floating -e crontab -e"
     "󰃰 Edit system crontab|$TERMINAL -c floating -e pkexec crontab -e"
     "󰣀 Edit SSH config|$TERMINAL -c floating -e $EDITOR $HOME/.ssh/config"
+    " systemd services|$TERMINAL -c floating -e systemctl-tui -l *.service -s global"
+    " systemd services ($USER)|$TERMINAL -c floating -e systemctl-tui -l *.service -s user"
+    " systemd timers|$TERMINAL -c floating -e systemctl-tui -l *.timer -s global"
+    " systemd timers ($USER)|$TERMINAL -c floating -e systemctl-tui -l *.timer -s user"
 
     # session / power
     "󰌾 Lock screen|i3exit lock"
