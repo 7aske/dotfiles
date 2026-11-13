@@ -122,6 +122,7 @@ bindsym $mod+Shift+a         exec --no-startup-id rofi-actions
 bindsym $mod+d               exec --no-startup-id rofi -show drun
 bindsym $mod+Shift+semicolon exec --no-startup-id dmenu_run -p ":" -f -b -fn '$dmenu_font'
 bindsym $mod+grave           exec --no-startup-id wtoggle2 -T htop
+bindsym $mod+Shift+grave     exec --no-startup-id wtoggle2 -d 75%x75% missioncenter
 
 # edit config files
 bindsym $mod+Ctrl+c mode "$mode_config"
@@ -505,6 +506,7 @@ assign [title="^Ascension Launcher$"] g
 assign [class="^octo-launcher$"] g
 assign [title="Kerbal Space Program"] g
 assign [class="steam_app_.*"] g
+assign [class="gamescope"] g
 assign [class="Godot_Engine"] g
 assign [class="steam" title="Steam Big Picture Mode"] g
 assign [class="battle.net.exe"] w
@@ -524,6 +526,7 @@ for_window [class="(?i)gnome-calculator"] floating enable
 for_window [class="(?i)gnome-control-center"] floating enable, resize set 60 ppt 70 ppt, move position center
 for_window [class="(?i)gnome-disks"] floating enable
 for_window [class="(?i)gnome-tweaks"] floating enable, resize set 60 ppt 70 ppt, move position center
+for_window [class="(?i)missioncenter"] floating enable, move position center, resize set 75 ppt 75 ppt
 for_window [class="(?i)jetbrains-toolbox"] floating enable, sticky enable
 for_window [class="(?i)nm-connection-editor"] floating enable, border normal
 for_window [class="(?i)spotify"] floating enable, resize set 70 ppt 70 ppt, move position center
@@ -601,6 +604,7 @@ for_window [class="(?i)epicgameslauncher.exe"] floating enable, resize set 70ppt
 for_window [class="(?i)lutris"] floating enable, resize set 75ppt 79ppt, move position center
 for_window [title="^Ascension$"] layout tabbed, border none, floating disable
 for_window [title="^Ascension Launcher$"] floating enable, border pixel $border_size, move position center, resize set 50 ppt 50 ppt
+for_window [class="gamescope"] layout tabbed, border none, floating disable, fullscreen enable
 
 # virtual machines
 for_window [class="VirtualBox Machine" title="(?i)^win"] move container to workspace w
