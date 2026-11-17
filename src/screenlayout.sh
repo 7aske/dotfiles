@@ -29,7 +29,7 @@ get_layout_icon() {
 }
 
 if [ -n "$1" ]; then
-    LAYOUT="$1"
+    LAYOUT="${1%.sh}"
 else
     if [ ! -d "$SCREENLAYOUT_DIR" ]; then
         echo "Layout directory not found: $SCREENLAYOUT_DIR"
