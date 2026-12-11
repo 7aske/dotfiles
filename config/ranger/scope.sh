@@ -83,7 +83,7 @@ if [ "$preview_images" = "True" ] && ! is_ssh_session; then
         image/x-fuji-raf)
            exiftool "$path" -previewimage -b  > "$cached" && exit 6 || exit 1 ;;
         image/svg+xml|image/svg)
-           rsvg-convert --keep-aspect-ratio --width "${default_size%x*}" "${path}" -o "${cached}.png" \
+           rsvg-convert --background-color=white --keep-aspect-ratio --width "${default_size%x*}" "${path}" -o "${cached}.png" \
                && mv "${cached}.png" "${cached}" \
                && exit 6
            exit 1;;
