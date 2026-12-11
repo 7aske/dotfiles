@@ -582,6 +582,7 @@ for_window [title="LocalSend"] floating enable, move position center
 for_window [class="flameshot"] floating enable, move position center, border none
 for_window [class="Handy"] floating enable, border $border_size, move position center
 for_window [class="Handy" title="Recording"] floating enable, border none, sticky enable, move position center
+for_window [class="fstl"] fullscreen enable
 
 # utility
 for_window [class="floating_popup"] floating enable, resize set 70ppt 70ppt, move position center
