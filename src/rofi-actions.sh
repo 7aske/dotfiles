@@ -26,7 +26,7 @@ declare -a actions=(
 
     # homelab
     "󰟐 Home Assistant|popup-browser https://ha.home.local/dashboard-dashboard/0"
-    "󰐫 3D Printer|xdg-open https://klipper.home.local/"
+    "󰐫 3D Printer|popup-browser https://klipper.home.local/"
 
     # input / display
     " Toggle keyboard layout|kblang -l us,rs-latin,rs -t"
