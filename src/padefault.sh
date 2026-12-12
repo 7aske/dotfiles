@@ -131,9 +131,10 @@ padef_toggle_focus() {
 			sinks+=("${arr[1]}")
 			descs+=([${arr[1]}]="${arr[@]:2}")
 		done <<< "$line"
-    done <<< "$(pactl -fjson list sinks | jq -cr '.[] 
-        | select(.active_port as $p | [.ports[] | select(.name == $p)][0].availability != "not available") 
-        | "\(.index) \(.name) \(.description)"')"
+    done <<< "$(pactl -fjson list sinks | jq -cr '.[] | select(.active_port as $p
+      | [.ports[] | select(.name == $p)][0]
+      | .availability != "not available" and .type != "SPDIF")
+      | "\(.index) \(.name) \(.description)"')"
 
 	# searching process trees for all related pids
     local wpid
@@ -208,9 +209,10 @@ padef_toggle() {
 			sinks+=("${arr[1]}")
 			descs+=([${arr[1]}]="${arr[@]:2}")
 		done <<< "$line"
-    done <<< "$(pactl -fjson list sinks | jq -cr '.[] 
-        | select(.active_port as $p | [.ports[] | select(.name == $p)][0].availability != "not available") 
-        | "\(.index) \(.name) \(.description)"')"
+    done <<< "$(pactl -fjson list sinks | jq -cr '.[] | select(.active_port as $p
+      | [.ports[] | select(.name == $p)][0]
+      | .availability != "not available" and .type != "SPDIF")
+      | "\(.index) \(.name) \(.description)"')"
 
 	local output=""
 	local next_sink=-1
