@@ -453,7 +453,7 @@ interval = 60
 command = "~/.local/bin/statusbar/battery -j"
 signal = 9
 json = true
-if_command = "ls /sys/class/power_supply/*"
+if_command = "dir -1 /sys/class/power_supply | grep -E BAT"
 format = "$icon$text"
 [[block.click]]
 button = "left"
