@@ -259,12 +259,13 @@ esac
 
 case "$mimetype" in
     ## RTF and DOC
-    text/rtf|*msword|*/wps-office.doc)
+    text/rtf|*msword|*/wps-office.doc?)
         ## Preview as text conversion
         ## note: catdoc does not always work for .doc files
         ## catdoc: http://www.wagner.pp.ru/~vitus/software/catdoc/
-        try catdoc --  "$path" && { dump | trim | fmt -s -w $width; exit 4; }
-        try wps2txt "$path" && { dump | trim | fmt -s -w $width; exit 4; }
+        try catdoc --  "$path" && { dump | trim | fmt -s -w $width; exit 5; }
+        try wps2txt "$path" && { dump | trim | fmt -s -w $width; exit 5; }
+        try docx2txt "$path" - && { dump | trim | fmt -s -w $width; exit 5; }
         ;;
     */wps-office.xls)
         ## Preview as text conversion
@@ -286,7 +287,7 @@ case "$mimetype" in
     ## DOCX, ePub, FB2 (using markdown)
     ## You might want to remove "|epub" and/or "|fb2" below if you have
     ## uncommented other methods to preview those formats
-    *wordprocessingml.document|*/epub+zip|*/x-fictionbook+xml|*/wps-office.doc|*/wps-office.docx)
+    *wordprocessingml.document|*/epub+zip|*/x-fictionbook+xml)
         ## Preview as markdown conversion
         docx2txt "$path" - | trim && exit 5
         pandoc -s -t markdown -- "${path}" && exit 5
