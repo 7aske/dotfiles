@@ -6,6 +6,11 @@ notify_timeout="1000"
 MAX_VOLUME="${MAX_VOLUME:-150}"
 MAX_MIC_VOLUME="${MAX_MIC_VOLUME:-100}"
 
+# Clients moved with toggle-focus stay put when the default sink changes.
+# Session-scoped under XDG_RUNTIME_DIR so PIDs die with the login.
+PADEF_STATE_DIR="${XDG_RUNTIME_DIR:-/tmp}/padefault"
+PADEF_FOCUS_PINNED="$PADEF_STATE_DIR/focus-pinned"
+
 _usage() {
 	echo "usage: padefault <command> [args]"
 	echo "commands:"
@@ -18,6 +23,46 @@ _usage() {
 	echo "    volume [args]       sets default audio device volume"
 	echo "    mic-volume [args]   sets default audio input volume"
 	exit 0
+}
+
+padef_ensure_state_dir() {
+	mkdir -p "$PADEF_STATE_DIR"
+}
+
+# Drop PIDs that no longer exist.
+padef_prune_focus_pinned() {
+	padef_ensure_state_dir
+	[[ -f "$PADEF_FOCUS_PINNED" ]] || return 0
+	local tmp pid
+	tmp=$(mktemp "$PADEF_STATE_DIR/focus-pinned.XXXXXX")
+	while read -r pid; do
+		[[ -n "$pid" && -d "/proc/$pid" ]] && printf '%s\n' "$pid"
+	done < "$PADEF_FOCUS_PINNED" > "$tmp"
+	mv "$tmp" "$PADEF_FOCUS_PINNED"
+}
+
+padef_is_focus_pinned() {
+	local pid="$1"
+	[[ -n "$pid" && -f "$PADEF_FOCUS_PINNED" ]] || return 1
+	grep -qx "$pid" "$PADEF_FOCUS_PINNED"
+}
+
+padef_pin_focus() {
+	local pid="$1"
+	[[ -n "$pid" ]] || return 0
+	padef_ensure_state_dir
+	padef_prune_focus_pinned
+	padef_is_focus_pinned "$pid" && return 0
+	printf '%s\n' "$pid" >> "$PADEF_FOCUS_PINNED"
+}
+
+padef_unpin_focus() {
+	local pid="$1"
+	[[ -n "$pid" && -f "$PADEF_FOCUS_PINNED" ]] || return 0
+	local tmp
+	tmp=$(mktemp "$PADEF_STATE_DIR/focus-pinned.XXXXXX")
+	grep -vx "$pid" "$PADEF_FOCUS_PINNED" > "$tmp" || true
+	mv "$tmp" "$PADEF_FOCUS_PINNED"
 }
 
 declare -A speaker_volume_icons
@@ -131,9 +176,10 @@ padef_toggle_focus() {
 			sinks+=("${arr[1]}")
 			descs+=([${arr[1]}]="${arr[@]:2}")
 		done <<< "$line"
-    done <<< "$(pactl -fjson list sinks | jq -cr '.[] 
-        | select(.active_port as $p | [.ports[] | select(.name == $p)][0].availability != "not available") 
-        | "\(.index) \(.name) \(.description)"')"
+    done <<< "$(pactl -fjson list sinks | jq -cr '.[] | select(.active_port as $p
+      | [.ports[] | select(.name == $p)][0]
+      | .availability != "not available" and .type != "SPDIF")
+      | "\(.index) \(.name) \(.description)"')"
 
 	# searching process trees for all related pids
     local wpid
@@ -177,6 +223,14 @@ padef_toggle_focus() {
 			desc="${descs[$name]}"
 			pactl move-sink-input "${application_idx[$app]}" "${name}"
 
+			# Pin away from default so toggle leaves this client alone;
+			# unpin when focus lands back on the current default.
+			if [ "$name" == "$default_sink" ]; then
+				padef_unpin_focus "$app"
+			else
+				padef_pin_focus "$app"
+			fi
+
 			for sink in "${sinks[@]}"; do
                 if [ "$sink" == "$default_sink" ]; then
                     output+=">"
@@ -208,9 +262,10 @@ padef_toggle() {
 			sinks+=("${arr[1]}")
 			descs+=([${arr[1]}]="${arr[@]:2}")
 		done <<< "$line"
-    done <<< "$(pactl -fjson list sinks | jq -cr '.[] 
-        | select(.active_port as $p | [.ports[] | select(.name == $p)][0].availability != "not available") 
-        | "\(.index) \(.name) \(.description)"')"
+    done <<< "$(pactl -fjson list sinks | jq -cr '.[] | select(.active_port as $p
+      | [.ports[] | select(.name == $p)][0]
+      | .availability != "not available" and .type != "SPDIF")
+      | "\(.index) \(.name) \(.description)"')"
 
 	local output=""
 	local next_sink=-1
@@ -228,6 +283,17 @@ padef_toggle() {
 	if [ $next_sink -ne -1 ]; then
 		name="${sinks[$next_sink]}"
 		pactl set-default-sink "${name}"
+
+		# Move every active client onto the new default except focus-pinned ones.
+		padef_prune_focus_pinned
+		local pid sink_num idx
+		while IFS= read -r line; do
+			[[ -z "$line" ]] && continue
+			read -r pid sink_num idx <<< "$line"
+			[[ -z "$pid" || -z "$idx" || "$pid" == "null" ]] && continue
+			padef_is_focus_pinned "$pid" && continue
+			pactl move-sink-input "$idx" "$name"
+		done <<< "$(padef_list_sink_inputs)"
 
 		for sink in "${sinks[@]}"; do
             desc="${descs[$sink]}"

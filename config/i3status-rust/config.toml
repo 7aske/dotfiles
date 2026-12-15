@@ -38,6 +38,7 @@ bat = [
     "󰁹"
 ]
 bell-slash = ""
+tray = "󰎟"
 bat_not_available = "󱉞"
 update = "󰮯"
 music_play = " "
@@ -453,7 +454,7 @@ interval = 60
 command = "~/.local/bin/statusbar/battery -j"
 signal = 9
 json = true
-if_command = "ls /sys/class/power_supply/*"
+if_command = "dir -1 /sys/class/power_supply | grep -E BAT"
 format = "$icon$text"
 [[block.click]]
 button = "left"
@@ -484,6 +485,24 @@ update = true
 [[block.click]]
 button = "right"
 cmd = "BLOCK_BUTTON=3 ~/.local/bin/statusbar/layout"
+
+[[block]]
+block = "custom"
+command = "i3tray status --watch --icon tray --icon-attention tray"
+persistent = true
+json = true
+format = " $icon $text "
+[[block.click]]
+button = "left"
+cmd = "i3tray toggle --pointer"
+update = true
+[[block.click]]
+button = "middle"
+cmd = "i3tray hide"
+update = true
+[[block.click]]
+button = "right"
+cmd = "i3tray query | jq -C . | head -20"
 
 [[block]]
 block = "notify"

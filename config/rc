@@ -366,6 +366,8 @@ function herdr-create() {
         wid="$(herdr workspace create --cwd "$cwd" "${args[@]}" | jq -r .result.workspace.workspace_id)"
     fi
 
+    herdr pane run "$wid:p1" "agent --always-approve" > /dev/null
+
     echo "$wid" | head -n1
 }
 
@@ -390,6 +392,7 @@ function ask() {
     case $AGENT in
         claude) claude --print "$*"  | glow ;;
         cursor-agent) cursor-agent --sandbox enabled --trust --print --mode ask "$*" | glow ;;
+        grok-build|grok) grok -p "$*" | glow ;;
     esac
 }
 

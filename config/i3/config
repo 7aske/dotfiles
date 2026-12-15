@@ -121,7 +121,7 @@ bindsym $mod+a               exec --no-startup-id rofi -show run
 bindsym $mod+Shift+a         exec --no-startup-id rofi-actions
 bindsym $mod+d               exec --no-startup-id rofi -show drun
 bindsym $mod+Shift+semicolon exec --no-startup-id dmenu_run -p ":" -f -b -fn '$dmenu_font'
-bindsym $mod+grave           exec --no-startup-id wtoggle2 -T htop
+bindsym $mod+grave           exec --no-startup-id wtoggle2 -T -o "-T htop" htop
 bindsym $mod+Shift+grave     exec --no-startup-id wtoggle2 -d 75%x75% missioncenter
 
 # edit config files
@@ -172,11 +172,11 @@ mode "$mode_lutris" {
 }
 
 bindsym $mod+Mod1+Shift+d      exec --no-startup-id gnome-disks
-bindsym $mod+Shift+d           exec --no-startup-id wtoggle2 -T -f lazydocker
-bindsym $mod+bracketleft       exec --no-startup-id wtoggle2 -T -d75%x75% taskwarrior-tui
-bindsym $mod+Shift+bracketleft exec --no-startup-id wtoggle2 -T -d60%x60% calcurse
-bindsym $mod+bracketright      exec --no-startup-id wtoggle2 -T -d60%x60% newsboat
-bindsym $mod+Mod1+k            exec --no-startup-id wtoggle2 -T -d90%x80% k9s
+bindsym $mod+Shift+d           exec --no-startup-id wtoggle2 -T -o "-T lazydocker" -f lazydocker
+bindsym $mod+bracketleft       exec --no-startup-id wtoggle2 -T -o "-T taskwarrior-tui" -d75%x75% taskwarrior-tui
+bindsym $mod+Shift+bracketleft exec --no-startup-id wtoggle2 -T -o "-T calcurse" -d60%x60% calcurse
+bindsym $mod+bracketright      exec --no-startup-id wtoggle2 -T -o "-T newsboat" -d60%x60% newsboat
+bindsym $mod+Mod1+k            exec --no-startup-id wtoggle2 -T -o "-T k9s" -d90%x80% k9s
 bindsym $mod+Mod1+b            exec --no-startup-id wtoggle2 -d60%x60% bitwarden-desktop
 bindsym $mod+Mod1+m            exec --no-startup-id bash -c "ps -C birdtray -o stat= | grep -qv '^Z' && birdtray -t || wtoggle2 -d75%x75% $mail"
 bindsym $mod+Mod1+v            exec --no-startup-id vncviewer
@@ -583,6 +583,7 @@ for_window [title="LocalSend"] floating enable, move position center
 for_window [class="flameshot"] floating enable, move position center, border none
 for_window [class="Handy"] floating enable, border $border_size, move position center
 for_window [class="Handy" title="Recording"] floating enable, border none, sticky enable, move position center
+for_window [class="fstl"] fullscreen enable
 
 # utility
 for_window [class="floating_popup"] floating enable, resize set 70ppt 70ppt, move position center
@@ -593,7 +594,7 @@ for_window [class="dragon-drop"] floating enable, move position center
 for_window [class="xinp"] floating enable
 
 # games
-for_window [title="^World of Warcraft$"] layout tabbed, border none, floating disable
+for_window [title="^World of Warcraft$"] layout tabbed, border none, floating disable, fullscreen enable
 for_window [class="^octo-launcher$"] floating enable, resize set 70ppt 70ppt, move position center
 for_window [title="Kerbal Space Program"] layout tabbed, border none, floating disable
 for_window [class="steam_app_.*"] layout tabbed, border none, floating disable
@@ -690,6 +691,8 @@ exec_always --no-startup-id flameshot
 exec_always --no-startup-id localsend-notify -k && localsend-notify
 exec_always --no-startup-id birdtray
 # exec_always --no-startup-id pamac-tray
+# Floating toggleable tray (owns _NET_SYSTEM_TRAY; requires tray_output none below)
+exec_always --no-startup-id i3tray-daemon
 exec_always --no-startup-id pgrep udiskie || udiskie -s -f $file -a --appindicator
 exec_always --no-startup-id pgrep barrier || (sleep 3 && barrier)
 exec_always --no-startup-id pgrep pidswallow || pidswallow -l
@@ -781,7 +784,7 @@ bar {
 	status_command $status_cmd
     position top
 
-	tray_output primary
+	tray_output none
     tray_padding 0
 
     font $status_font

@@ -279,7 +279,13 @@ pacman-hooks:
 
 .PHONY: default install dotfiles-install
 
-install: scripts-install localsend-hooks agent-hooks agent-statusline dotfiles-install completions-install check-deps
+install: scripts-install localsend-hooks agent-hooks agent-statusline grok-build-link dotfiles-install completions-install check-deps
+
+# grok-build package installs /usr/bin/grok; expose it as grok-build on PATH
+.PHONY: grok-build-link
+grok-build-link:
+	@$(RUN) mkdir -p "$(BIN_DIR)"
+	@$(RUN) ln -sfn /usr/bin/grok "$(BIN_DIR)/grok-build"
 
 # check-deps.sh dispatches to .deps/check-arch-deps.sh or .deps/check-apt-deps.sh via /etc/os-release
 
