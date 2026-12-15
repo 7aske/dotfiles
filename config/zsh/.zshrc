@@ -276,7 +276,7 @@ function aws_region() {
 
     # unset
     if [[ $1 == -u ]]; then
-        unset AWS_DEFAULT_REGION AWS_REGION
+        unset AWS_REGION
         rm -f "$AWS_REGION_FILE"
         return
     fi
@@ -304,9 +304,8 @@ function aws_region() {
 
     [[ -z $region ]] && return
 
-    export AWS_DEFAULT_REGION=$region
     export AWS_REGION=$region
-    echo "export AWS_DEFAULT_REGION=$region" > "$AWS_REGION_FILE"
+    echo "export AWS_REGION=$region" > "$AWS_REGION_FILE"
 }
 
 #zprof
