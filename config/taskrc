@@ -144,7 +144,7 @@ color.project.none=
 
 color.due=red
 color.due.today=bold white on red
-color.overdue=bold red
+color.overdue=bold white on red
 
 color.uda.priority.H=bold red
 color.uda.priority.M=bold yellow

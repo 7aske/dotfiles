@@ -366,7 +366,7 @@ function herdr-create() {
         wid="$(herdr workspace create --cwd "$cwd" "${args[@]}" | jq -r .result.workspace.workspace_id)"
     fi
 
-    herdr pane run "$wid:p1" "agent --always-approve" > /dev/null
+    herdr pane run "$wid:p1" "agent" > /dev/null
 
     echo "$wid" | head -n1
 }
